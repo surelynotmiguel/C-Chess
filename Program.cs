@@ -1,18 +1,52 @@
 ﻿using C_Chess.Model;
+using C_Chess.Model.Exceptions;
 
 namespace C_Chess {
     internal class Program
     {
         public static void Main(string[] args) 
         {
-            Board board = new(8, 8);
+            try
+            {
+                ChessMatch match = new();
 
-            board.PlacePiece(new PKing(Color.Black, board), new(0, 0));
-            board.PlacePiece(new PTower(Color.Black, board), new(1, 1));
+                while (!match.Finished)
+                {
+                    try
+                    {
+                        Console.Clear();
+                        Screen.PrintMatch(match);
 
-            Screen.PrintBoard(board);
+                        Console.Write("\nOrigin: ");
+                        Position origin = Screen.GetChessMove().ToPosition();
 
-            Console.WriteLine();
+                        match.ValidateOriginPosition(origin);
+
+                        bool[,] possibleMoves = match.Board.Piece(origin)!.PossibleMoves();
+
+                        Console.Clear();
+                        Screen.PrintBoard(match.Board, possibleMoves);
+
+                        Console.Write("\nTarget: ");
+                        Position target = Screen.GetChessMove().ToPosition();
+
+                        match.ValidateTargetPosition(origin, target);
+
+                        match.ExecuteMove(origin, target);
+                    } catch (BoardException e)
+                    {
+                        Console.WriteLine(e.Message);
+                        Console.ReadLine();
+                    }
+                }
+
+                Console.Clear();
+                Screen.PrintMatch(match);
+            }
+            catch (BoardException e)
+            {
+                Console.WriteLine(e.Message);
+            }
         }
     }
 }
